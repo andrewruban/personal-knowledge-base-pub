@@ -32,6 +32,22 @@ An Obsidian knowledge base: my notes (Zettelkasten) and an agent zone. Goal: ans
   - A note with no text gets a proposal only when its name alone makes the topic clear; otherwise the agent skips it and says so.
 - A file name in `wiki/` must not match a file name in `notes/`: links in the base go by name, not by path.
 
+## Who runs what
+
+`notes/` and `sources/` are closed for the agent, so I run the scripts that write there from my own terminal. The agent gives me the exact command and does not do the work of the script by hand.
+
+| Task | Who | Command |
+|---|---|---|
+| Process `_inbox/` and apply `yes` and `no` in cards | me | `bash scripts/inbox_run.sh` |
+| Only apply `yes` and `no` | me | `python3 scripts/cards_review.py`, then `python3 scripts/build_index.py` |
+| Fill empty Properties | the agent writes the proposals, I look at them and apply | `python3 scripts/fill_properties.py`, then the same with `--apply` |
+| Rebuild the index | the agent | `python3 scripts/build_index.py` |
+| Check the base | the agent | `python3 scripts/lint_base.py` |
+
+- "Process the article" when the file is in `_inbox/`: the agent gives me the command from the first row and creates no cards. Cards made straight from `_inbox/` leave the article in the queue, and the script processes it a second time.
+- "Process the article" when the file is already in `sources/`: the agent creates the cards by the rules below and writes the `cards:` or `skip:` line to `wiki/log.md`, so that the script does not take the source again (the line format is in `scripts/inbox_intake.py`). In a run started by `inbox_run.sh` the script writes this line, not the agent.
+- "Help me start": the agent reads `README.md` and leads me through it one step at a time. It checks what it can see itself (is the folder outside a temporary place, is there a git history, is the training card still waiting) and names what only I can do: install programs, confirm that I trust the folder, set the Web Clipper folder to `_inbox`, put `yes` or `no` in cards.
+
 ## Card in wiki
 
 One idea per card, clear without context, retold in own words. Links in `wiki/` are written as `[[Note name]]`.
