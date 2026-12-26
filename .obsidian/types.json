@@ -1,0 +1,9 @@
+{
+  "types": {
+    "aliases": "aliases",
+    "cssclasses": "multitext",
+    "tags": "tags",
+    "referenced_to": "multitext",
+    "referenced_by": "multitext"
+  }
+}

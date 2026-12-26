@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Periodic run of scripts/inbox_run.sh through launchd.
+
+  launchd does not expand ~ or variables, so __KB_PATH__ and __HOME__ below are replaced with full
+  paths during the install. Do not copy this file as it is.
+
+  Install (run in the folder of the base):
+    sed -e "s|__KB_PATH__|$PWD|g" -e "s|__HOME__|$HOME|g" scripts/kb_inbox.plist > ~/Library/LaunchAgents/local.kb.inbox.plist
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.kb.inbox.plist
+  Run now, without waiting for the schedule:
+    launchctl kickstart gui/$(id -u)/local.kb.inbox
+  Turn off:
+    launchctl bootout gui/$(id -u)/local.kb.inbox
+  Run log:
+    ~/Library/Logs/kb_inbox.log
+
+  Period: StartInterval in seconds (3600 = once an hour). Runs do not pile up while the Mac sleeps.
+  To run once a day at 21:00, replace the StartInterval block with:
+    <key>StartCalendarInterval</key>
+    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>0</integer></dict>
+  After editing the file: bootout, then sed and bootstrap again.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.kb.inbox</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__KB_PATH__/scripts/inbox_run.sh</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>3600</integer>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/kb_inbox.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/kb_inbox.log</string>
+</dict>
+</plist>

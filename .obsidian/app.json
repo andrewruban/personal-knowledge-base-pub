@@ -1,0 +1,10 @@
+{
+  "useMarkdownLinks": false,
+  "alwaysUpdateLinks": true,
+  "attachmentFolderPath": "_svc.images",
+  "promptDelete": true,
+  "showLineNumber": false,
+  "showInlineTitle": true,
+  "newFileLocation": "folder",
+  "newFileFolderPath": "notes"
+}

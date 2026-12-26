@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Obsidian: window state on this device and the trash
+.obsidian/workspace*.json
+.trash/
+
+# Smart Connections plugin index, rebuilds itself
+.smart-env/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Source materials and inbox leftovers: kept locally, not in git
+sources/*
+!sources/.gitkeep
+_inbox/*
+!_inbox/.gitkeep
+_failed/*
+!_failed/.gitkeep
+
+# Python
+__pycache__/

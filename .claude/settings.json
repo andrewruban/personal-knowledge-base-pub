@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/notes/**)",
+      "Edit(/sources/**)"
+    ],
+    "ask": [
+      "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/.obsidian/**)",
+      "Edit(/_svc.images/**)",
+      "Edit(/_svc.templates/**)"
+    ],
+    "allow": [
+      "Edit(/wiki/**)",
+      "Edit(/scripts/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyWrite": [
+        "./notes/**",
+        "./sources/**",
+        "./scripts/**",
+        "./.claude/**"
+      ]
+    }
+  }
+}
