@@ -239,13 +239,13 @@ bash scripts/inbox_run.sh
 
 Варианты запуска:
 
-```shell
-bash scripts/inbox_run.sh --no-agent          # только перенести файлы, Claude не запускается
-KB_MAX_SOURCES=10 bash scripts/inbox_run.sh   # взять до 10 источников за запуск
-KB_AGENT_MINUTES=30 bash scripts/inbox_run.sh # дать агенту 30 минут на источник
-python3 scripts/inbox_intake.py --dry-run     # показать, что будет перенесено, ничего не менять
-python3 scripts/inbox_intake.py --pending     # источники, которые ещё ждут агента
-```
+| Команда | Что делает |
+|---|---|
+| `bash scripts/inbox_run.sh --no-agent` | только перенести файлы, Claude не запускается |
+| `KB_MAX_SOURCES=10 bash scripts/inbox_run.sh` | взять до 10 источников за запуск |
+| `KB_AGENT_MINUTES=30 bash scripts/inbox_run.sh` | дать агенту 30 минут на источник |
+| `python3 scripts/inbox_intake.py --dry-run` | показать, что будет перенесено, ничего не менять |
+| `python3 scripts/inbox_intake.py --pending` | показать источники, которые ещё ждут агента |
 
 ## 4. Ревью карточек
 
@@ -261,10 +261,17 @@ python3 scripts/inbox_intake.py --pending     # источники, которы
 
 Статусы применяются при следующем запуске `bash scripts/inbox_run.sh`. Чтобы применить сразу:
 
+Посмотреть, что будет сделано:
+
 ```shell
-python3 scripts/cards_review.py --dry-run   # показать, что будет сделано
-python3 scripts/cards_review.py             # перенести принятые, удалить отменённые
-python3 scripts/build_index.py              # после этого пересобрать индекс
+python3 scripts/cards_review.py --dry-run
+```
+
+Перенести принятые, удалить отменённые и пересобрать индекс:
+
+```shell
+python3 scripts/cards_review.py
+python3 scripts/build_index.py
 ```
 
 В ответах агент опирается сначала на ваши заметки и принятые карточки. Черновики тоже используются, но каждый раз с пометкой, что вы их не проверяли.
@@ -336,18 +343,28 @@ claude
 
 Обработка может запускаться сама раз в час через launchd.
 
+Установить. Команду запускайте из папки базы: она подставит в файл ваши пути.
+
 ```shell
-# установить (из папки базы: команда подставит в файл ваши пути)
 sed -e "s|__KB_PATH__|$PWD|g" -e "s|__HOME__|$HOME|g" scripts/kb_inbox.plist > ~/Library/LaunchAgents/local.kb.inbox.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.kb.inbox.plist
+```
 
-# запустить сейчас, не дожидаясь расписания
+Запустить сейчас, не дожидаясь расписания:
+
+```shell
 launchctl kickstart gui/$(id -u)/local.kb.inbox
+```
 
-# выключить
+Выключить:
+
+```shell
 launchctl bootout gui/$(id -u)/local.kb.inbox
+```
 
-# посмотреть журнал запусков
+Посмотреть журнал запусков:
+
+```shell
 tail -n 50 ~/Library/Logs/kb_inbox.log
 ```
 
@@ -357,11 +374,11 @@ tail -n 50 ~/Library/Logs/kb_inbox.log
 
 Скрипт читает заметки и карточки, ничего в них не меняет и записывает отчёт в `wiki/_meta/lint-report.md`.
 
-```shell
-python3 scripts/lint_base.py                     # проверить и записать отчёт
-python3 scripts/lint_base.py --check             # только показать сводку, ничего не записывать
-python3 scripts/lint_base.py --list broken_links # все находки одной проверки
-```
+| Команда | Что делает |
+|---|---|
+| `python3 scripts/lint_base.py` | проверить и записать отчёт |
+| `python3 scripts/lint_base.py --check` | только показать сводку, ничего не записывать |
+| `python3 scripts/lint_base.py --list broken_links` | показать все находки одной проверки |
 
 В отчёте по каждой проверке показаны первые 30 находок; остальные выводит `--list`.
 
@@ -427,3 +444,29 @@ python3 scripts/lint_base.py --list broken_links # все находки одн�
 База — это git-репозиторий. Папки `sources/`, `_inbox/` и `_failed/` в git не попадают и остаются только на вашем компьютере. Заметки, карточки, индекс, описания заметок и журнал в git попадают, поэтому, если храните копию на GitHub, репозиторий должен быть **приватным**. При локальной установке история изменений остаётся на вашем компьютере.
 
 Агент ничего не отправляет в удалённый репозиторий, пока вы сами не скажете.
+
+| Команда | Что делает |
+|---|---|
+| `git status` | что изменилось |
+| `git add -A` | взять все изменения в снимок |
+| `git commit -m "Что сделано"` | сохранить снимок |
+| `git log --oneline -10` | последние коммиты |
+
+## Если что-то пошло не так
+
+| Что видите | Что делать |
+|---|---|
+| файл оказался в `_failed/` | прочитайте причину в `_failed/_reasons.md`, исправьте файл (обычно: вставить текст в `.md`) и положите снова в `_inbox/` |
+| `the previous run is still working, exiting`, хотя ничего не запущено | прерванный запуск оставил блокировку: `rmdir "${TMPDIR:-/tmp}/kb_inbox_run/lock"` |
+| `Claude Code does not trust this folder yet` | запустите `claude` в папке базы, подтвердите, что доверяете ей, и повторите запуск; источник остался в очереди |
+| `claude not found` | установите Claude Code или укажите путь: `KB_CLAUDE=/path/to/claude bash scripts/inbox_run.sh` |
+| `time limit reached, stopping the agent` | увеличьте лимит через `KB_AGENT_MINUTES`; источник, по которому не появилось карточек, остаётся в очереди |
+| источник обработан, а карточек нет | найдите его строку `skip:` или `seen:` в `wiki/log.md`: текста было слишком мало или мысли уже есть в базе |
+| `protected zones CHANGED` | чаще всего это ваша же правка в Obsidian во время запуска; проверьте перечисленные файлы через `git status` |
+| `notes/ already has a note with this name, the card was not moved` | переименуйте карточку в `wiki/cards/` и снова запустите `python3 scripts/cards_review.py` |
+| `skipped: the note changed after the proposal was made` | вы правили заметку после того, как агент её прочитал; попросите его заполнить поля ещё раз |
+| в заметке остались строки `<% tp... %>` | откройте заметку и нажмите `Alt+Shift+R`; либо их заменит `scripts/fill_properties.py`, когда будет заполнять поля этой заметки |
+| новой заметки нет в индексе | запустите `python3 scripts/build_index.py`; если у заметки нет описания, попросите агента его добавить |
+| нужно понять, что и когда происходило | читайте `wiki/log.md` |
+
+Полные правила для агента лежат в `AGENTS.md` в корне базы.
